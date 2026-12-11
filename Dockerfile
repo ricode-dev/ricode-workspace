@@ -31,6 +31,8 @@ RUN apt-get update \
         python3 \
         python3-pip \
         libicu-dev \
+        build-essential \
+        pkg-config \
         libreoffice \
         ghostscript \
         unzip \
@@ -101,7 +103,7 @@ RUN mkdir -p /root/.ssh \
 # host binary. Reuse the installed SDK and install all companion libraries.
 # Also build the pinned Zed extension: the binary alone cannot register an adapter.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends clang cmake make gcc \
+    && apt-get install -y --no-install-recommends clang cmake \
     && git clone --depth 1 --branch "$NETCOREDBG_VERSION" \
         https://github.com/Samsung/netcoredbg.git /tmp/netcoredbg \
     && CC=clang CXX=clang++ cmake -S /tmp/netcoredbg -B /tmp/netcoredbg/build \
@@ -137,7 +139,7 @@ RUN apt-get update \
         sha256sum extension.toml extension.wasm debug_adapter_schemas/netcoredbg.json LICENSE BUILD-INFO > SHA256SUMS) \
     && /usr/local/bin/install-zed-netcoredbg-extension \
     && rm -rf /tmp/zed-netcoredbg /tmp/zed-netcoredbg.tar.gz /tmp/zed-extension-cargo \
-    && apt-get purge -y --auto-remove clang cmake make gcc \
+    && apt-get purge -y --auto-remove clang cmake \
     && rm -rf /var/lib/apt/lists/* \
     && netcoredbg --version
 
