@@ -4,6 +4,22 @@ set -eu
 AUTHORIZED_KEYS=/root/.ssh/authorized_keys
 ENVIRONMENT_INITIALIZED=/root/.ricode-workspace-environment-initialized
 
+initialize_git() {
+    if [ -n "${GIT_USER_NAME:-}" ]; then
+        git config --global -- user.name "$GIT_USER_NAME"
+    fi
+    if [ -n "${GIT_USER_EMAIL:-}" ]; then
+        git config --global -- user.email "$GIT_USER_EMAIL"
+    fi
+
+    if ! GH_PROMPT_DISABLED=1 gh auth status; then
+        echo 'GitHub CLI authentication check failed; continuing startup.' >&2
+    fi
+    if ! GH_PROMPT_DISABLED=1 gh auth setup-git; then
+        echo 'GitHub CLI Git credential setup failed; continuing startup.' >&2
+    fi
+}
+
 persist_initial_environment() {
     # SSH starts a new shell, so it cannot inherit the environment passed to
     # Docker at container creation time. Persist all exported variables once
@@ -11,6 +27,8 @@ persist_initial_environment() {
     if [ -e "$ENVIRONMENT_INITIALIZED" ]; then
         return
     fi
+
+    initialize_git
 
     umask 077
     {

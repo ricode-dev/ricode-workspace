@@ -16,6 +16,8 @@ ENV NVM_DIR=/usr/local/nvm \
     RUSTUP_HOME=/usr/local/rustup \
     GH_TOKEN= \
     GITHUB_TOKEN= \
+    GIT_USER_NAME= \
+    GIT_USER_EMAIL= \
     PATH=/usr/local/nvm/current/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 RUN apt-get update \

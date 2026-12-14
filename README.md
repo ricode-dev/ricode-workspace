@@ -136,6 +136,8 @@ docker run --rm -d \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e GH_TOKEN \
   -e GITHUB_TOKEN \
+  -e GIT_USER_NAME="Your Name" \
+  -e GIT_USER_EMAIL="you@example.com" \
   azka2606/ricode-workspace:latest
 ```
 
@@ -143,11 +145,19 @@ Connect with `ssh -p 2222 root@localhost`. The entrypoint copies the mounted
 key to a container-owned, permission-safe location before starting SSH, so the
 same command also works with Docker Desktop file mounts. To open an interactive
 shell while retaining SSH access, append `bash` to the `docker run` command.
-On its first start, the container writes every exported environment variable
+On its first start, the entrypoint sets root's global Git `user.name` and
+`user.email` from the optional `GIT_USER_NAME` and `GIT_USER_EMAIL` variables.
+An unset or empty variable leaves the matching setting unchanged. It then runs
+`gh auth status` followed by `gh auth setup-git` to configure Git to use GitHub
+CLI as a credential helper. Both commands are non-interactive; failures are
+logged without stopping SSH startup. Pass `GH_TOKEN` or `GITHUB_TOKEN` from your
+host environment for GitHub authentication.
+
+On that same start, the container writes every exported environment variable
 to root's `.bashrc`, so values passed with `docker run -e` (including
 `GH_TOKEN` and `GITHUB_TOKEN`) remain available in SSH shells. The values are
 kept for that container's lifetime; recreate the container to capture changed
-environment values.
+environment values. Restarting an initialized container does not rerun Git setup.
 
 The image includes Tini as PID 1 to forward stop signals to the command's
 process group and reap orphaned processes. This lets the default `sleep infinity`
